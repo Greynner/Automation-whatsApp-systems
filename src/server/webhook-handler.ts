@@ -1,8 +1,12 @@
+import type { WhatsAppClient } from "@/clients/whatsapp-client";
 import { loadEnv } from "@/config/env";
+import { sendAutoReplyFlow } from "@/flows/auto-reply.flow";
+import { extractIncomingTextMessages } from "@/flows/webhook-message-extraction.flow";
 import { verifyWebhookChallenge } from "@/flows/webhook-verification.flow";
 import { whatsappWebhookPayloadSchema } from "@/types/whatsapp";
 
 export type WebhookHandlerOptions = {
+	autoReplyClient?: WhatsAppClient | undefined;
 	verifyToken?: string | undefined;
 };
 
@@ -25,7 +29,7 @@ export const handleWebhookRequest = async (
 	}
 
 	if (request.method === "POST") {
-		return handleWebhookEvent(request);
+		return handleWebhookEvent(request, options);
 	}
 
 	return Response.json({ error: "Method not allowed" }, { status: 405 });
@@ -57,14 +61,29 @@ const handleWebhookVerification = (url: URL, options: WebhookHandlerOptions): Re
 	});
 };
 
-const handleWebhookEvent = async (request: Request): Promise<Response> => {
+const handleWebhookEvent = async (
+	request: Request,
+	options: WebhookHandlerOptions,
+): Promise<Response> => {
 	const body = await request.json();
 	const payload = whatsappWebhookPayloadSchema.parse(body);
+	const incomingTextMessages = extractIncomingTextMessages(payload);
 
 	console.info("WhatsApp webhook received", {
 		entries: payload.entry.length,
+		incomingTextMessages: incomingTextMessages.length,
 		object: payload.object,
 	});
 
-	return Response.json({ received: true });
+	if (options.autoReplyClient) {
+		for (const incomingMessage of incomingTextMessages) {
+			await sendAutoReplyFlow(options.autoReplyClient, incomingMessage);
+		}
+	}
+
+	return Response.json({
+		autoRepliesSent: options.autoReplyClient ? incomingTextMessages.length : 0,
+		incomingTextMessages: incomingTextMessages.length,
+		received: true,
+	});
 };

@@ -10,6 +10,9 @@
 		"check": "biome check .",
 		"check:fix": "biome check . --fix",
 		"test": "bun test",
+		"test:e2e:auto-reply": "bun run src/scripts/run-auto-reply-e2e.ts",
+		"test:integration": "bun run send:real",
+		"test:regression": "bun test src/tests",
 		"test:watch": "bun test --watch",
 		"type-check": "tsc --noEmit"
 	},
