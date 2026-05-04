@@ -21,7 +21,8 @@ export type AutoReplyDecision = {
 export const defaultAutoReplyRules: Record<string, AutoReplyRule> = {
 	greeting: {
 		match: /^(hola|hello|hi|buenas)\b/i,
-		reply: "Hola 👋 ¿cómo puedo ayudarte? Responde: precios, ayuda o demo.",
+		reply:
+			"Hola ! Soy del equipo de Reclutamiento y Selección de Hunty. Bienvenido/a a nuestra entrevista virtual. Para nosotros es grato contar contigo en nuestro proceso de selección. Si quieres avanzar en esta entrevista, dale clic al botón de Acepto.",
 	},
 	help: {
 		match: /\b(ayuda|help|menu|menú)\b/i,
